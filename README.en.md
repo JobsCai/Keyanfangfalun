@@ -6,6 +6,29 @@ Research Data Agent is a Codex skill for researchers across disciplines. Describ
 
 If you are still planning a study, ask for a blank collection sheet. If you already have data, start with a question such as “Are these groups comparable?” or “Which records drive the difference?”
 
+## Install directly from GitHub
+
+Paste this message into **Codex**. The built-in skill installer downloads the skill from this repository.
+
+```text
+$skill-installer Install research-data-agent from https://github.com/JobsCai/Keyanfangfalun/tree/main/research-data-agent for my user account. Verify that SKILL.md and scripts/compare.py are present. If the skill is already installed, keep the existing copy and report its location.
+```
+
+Start a new chat and try the prompt below. If the skill is missing from the picker, restart Codex.
+
+```text
+$research-data-agent Design a blank data collection sheet for repeated observations of the same samples over time. Include units and rules for detecting duplicates.
+```
+
+Planning requires no extra packages. The optional numerical checker uses the Python 3.10+ standard library.
+
+<details>
+<summary>Manual installation for offline environments</summary>
+
+Download the [repository ZIP](https://github.com/JobsCai/Keyanfangfalun/archive/refs/heads/main.zip) on a connected device. Extract it and copy the inner [research-data-agent](./research-data-agent/) folder into `.agents/skills/` under your home directory or project root. Check that the resulting path ends in `.agents/skills/research-data-agent/SKILL.md`.
+
+</details>
+
 ## Features
 
 | Task | What the agent does | Possible outputs |
@@ -16,22 +39,6 @@ If you are still planning a study, ask for a blank collection sheet. If you alre
 | Compare and fit | Match observations, quantify differences, and choose a suitable fitting method | Paired data, error metrics, and fit results |
 | Plot and verify | Create figures and document sources, transformations, and limitations | Figures, analysis reports, and reproducible scripts |
 
-## Installation
-
-Use a version of [Codex that supports skills](https://developers.openai.com/codex/skills/). Planning alone requires no additional Python installation. The optional numerical checker uses the Python 3.10+ standard library.
-
-1. Select **Code → Download ZIP** on GitHub and extract the archive.
-2. Find the folder directly containing [SKILL.md](./SKILL.md). Rename it to `research-data-agent`, removing any `-main` suffix.
-3. Copy the entire folder to one of the locations below. Create missing parent directories as needed.
-
-| Scope | Final file path |
-| --- | --- |
-| Windows user | `%USERPROFILE%\.agents\skills\research-data-agent\SKILL.md` |
-| macOS or Linux user | `~/.agents/skills/research-data-agent/SKILL.md` |
-| Current project only | `<project-root>/.agents/skills/research-data-agent/SKILL.md` |
-
-4. Open your research project in Codex, start a new chat, and type `$research-data-agent`. If the skill does not appear, check for an extra directory level and restart Codex.
-
 ## First use
 
 Attach files or point to a project directory. Replace the bracketed text with your research question.
@@ -39,10 +46,6 @@ Attach files or point to a project directory. Replace the bracketed text with yo
 > $research-data-agent I want to investigate [research question]. Inspect the variables, units, and groups in my files. Identify which records are comparable. Preserve the original files and save the valid records, exclusions with reasons, comparison plot, and findings in a new folder.
 
 You can also ask for a single step.
-
-**Plan a study**
-
-> $research-data-agent I will observe the same samples at several time points. Design a blank data sheet with separate fields for sample ID, time, and replicate number. Suggest rules to prevent duplicate entries.
 
 **Compare results**
 
@@ -54,7 +57,7 @@ You can also ask for a single step.
 
 ## Optional numerical check
 
-From the extracted skill folder, run the built-in synthetic example.
+From the installed `research-data-agent` directory, run the built-in synthetic example.
 
 ```sh
 python scripts/compare.py

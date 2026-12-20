@@ -6,6 +6,29 @@ Research Data Agent 是面向不同研究方向的 Codex 技能。你可以直�
 
 还没有数据时，可以先让它设计采集表。已有数据时，可以从一个具体问题开始，例如“两组结果能直接比较吗？”或“哪些记录影响了结论？”
 
+## 让 AI 助手从 GitHub 安装
+
+把下面这段话复制到 **Codex 对话框**，发送后由内置的技能安装器下载并安装。
+
+```text
+$skill-installer 请从 https://github.com/JobsCai/Keyanfangfalun/tree/main/research-data-agent 为当前用户安装 research-data-agent。安装后检查 SKILL.md 和 scripts/compare.py 是否齐全。如果已经安装，请保留现有版本并告诉我安装位置。
+```
+
+安装完成后，新建对话，发送下面这条指令即可试用。如果技能列表中没有出现该名称，请重启 Codex。
+
+```text
+$research-data-agent 我要在多个时间点重复观测同一批样本。请设计一份空白数据采集表，标明单位，并给出检查重复记录的规则。
+```
+
+制定采集计划无需额外安装软件。可选的数值复核工具使用 Python 3.10 或更高版本的标准库。
+
+<details>
+<summary>离线环境下的手动安装方式</summary>
+
+在可联网的设备上下载[仓库压缩包](https://github.com/JobsCai/Keyanfangfalun/archive/refs/heads/main.zip)。解压后，将内层的 [research-data-agent](./research-data-agent/) 文件夹复制到用户主目录或项目根目录下的 `.agents/skills/`。确认最终路径以 `.agents/skills/research-data-agent/SKILL.md` 结尾。
+
+</details>
+
 ## 主要功能
 
 | 研究任务 | 智能体可以做什么 | 可交付的结果 |
@@ -16,22 +39,6 @@ Research Data Agent 是面向不同研究方向的 Codex 技能。你可以直�
 | 对比与拟合 | 匹配可比较的记录，计算差异，按研究问题选择拟合方法 | 对比数据、误差指标、拟合结果 |
 | 绘图与复核 | 按目标格式绘图，记录数据来源、处理步骤与限制 | 图件、分析报告、复算脚本 |
 
-## 安装与部署
-
-需要支持技能的 [Codex](https://developers.openai.com/codex/skills/)。仅制定采集计划时无需额外安装 Python。随附的数值复核工具使用 Python 3.10 或更高版本的标准库。
-
-1. 在 GitHub 仓库首页点击 **Code → Download ZIP**，解压下载的文件。
-2. 找到直接包含 [SKILL.md](./SKILL.md) 的文件夹，将其命名为 `research-data-agent`。如果 GitHub 解压目录带有 `-main` 后缀，请去掉后缀。
-3. 将整个文件夹复制到下列位置之一。父目录不存在时先创建。
-
-| 使用范围 | 最终文件位置 |
-| --- | --- |
-| Windows 当前用户 | `%USERPROFILE%\.agents\skills\research-data-agent\SKILL.md` |
-| macOS / Linux 当前用户 | `~/.agents/skills/research-data-agent/SKILL.md` |
-| 仅当前项目 | `<项目根目录>/.agents/skills/research-data-agent/SKILL.md` |
-
-4. 在 Codex 中打开研究项目，新建对话并输入 `$research-data-agent`。如果列表中没有出现该技能，检查目录是否多嵌套了一层，然后重启 Codex。
-
 ## 第一次使用
 
 添加文件或指定项目中的数据目录，然后发送下面的指令。将方括号里的内容换成自己的研究问题。
@@ -39,10 +46,6 @@ Research Data Agent 是面向不同研究方向的 Codex 技能。你可以直�
 > $research-data-agent 我想了解[研究问题]。请先检查附件中的变量、单位和分组，判断哪些数据可以直接比较。保留原始文件，把有效记录、排除原因、对比图和主要结论保存到新的结果目录。
 
 也可以只让智能体完成其中一步。
-
-**设计采集方案**
-
-> $research-data-agent 我要在多个时间点重复观测同一批样本。请设计一份空白采集表，区分样本编号、观测时间和重复次数，并给出防止重复录入的规则。
 
 **比较两组结果**
 
@@ -54,7 +57,7 @@ Research Data Agent 是面向不同研究方向的 Codex 技能。你可以直�
 
 ## 可选：用一条命令验证数值计算
 
-在解压后的技能目录中运行以下命令。无需准备数据，程序使用内置的合成数据。
+在安装后的技能目录 `research-data-agent` 中运行以下命令。无需准备数据，程序使用内置的合成数据。
 
 ```sh
 python scripts/compare.py
