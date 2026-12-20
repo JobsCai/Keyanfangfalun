@@ -1,87 +1,77 @@
-# led-response-agent · 量子点发光二极管数据分析智能体
+# Research Data Agent · 科研数据分析智能体
 
-**简体中文** · [English](./README.en.md)
+**简体中文**　|　[English](./README.en.md)
 
-给定一篇量子点发光二极管论文，如何比较同一器件在相同电压下的实验和仿真外量子效率（EQE）？本项目用 Codex 理解分析任务，用 Python 提取、拟合和比较曲线，并可调用 Origin 绘制可编辑图件。
+Research Data Agent 是面向不同研究方向的 Codex 技能。你可以直接描述研究问题，提供自己的数据、图表或研究方案，让智能体协助制定采集计划、检查数据质量、比较结果并生成图表和分析报告。
 
-随包案例复现 Jung 等人论文图 5b 和 5d。下载后可直接运行，无需自行寻找论文或准备实验数据。
+还没有数据时，可以先让它设计采集表。已有数据时，可以从一个具体问题开始，例如“两组结果能直接比较吗？”或“哪些记录影响了结论？”
 
-## 核心功能
+## 主要功能
 
-- **选择数据来源**：优先核对补充材料和原始数据。仅有论文图像时，检查图例与坐标，保留数字化点的像素位置。
-- **比较曲线**：分别拟合实验和仿真曲线，在共同电压区间按 0.1 V 配对，计算平均绝对误差（MAE）和均方根误差（RMSE）。
-- **保存结果**：输出 CSV 和 JSON，可用 Origin 模板生成可编辑工程及 PDF、SVG、PNG 图件。
-- **分析其他器件数据**：支持直流工作点、同电流密度光输出比较及调制带宽分析，字段见[数据格式](./references/schema.md)。
+| 研究任务 | 智能体可以做什么 | 可交付的结果 |
+| --- | --- | --- |
+| 设计数据采集方案 | 明确观测对象、分组、变量、单位和采样规则 | 空白采集表、字段说明、检查规则 |
+| 整理多份数据 | 核对列名、单位和匹配条件，标记缺失、重复和异常记录 | 整理后的数据、异常清单 |
+| 从图表提取数据 | 识别图例与坐标刻度，标定可读曲线，回查关键点 | 带来源的估算值和标定说明 |
+| 对比与拟合 | 匹配可比较的记录，计算差异，按研究问题选择拟合方法 | 对比数据、误差指标、拟合结果 |
+| 绘图与复核 | 按目标格式绘图，记录数据来源、处理步骤与限制 | 图件、分析报告、复算脚本 |
 
-## 快速运行论文案例
+## 安装与部署
 
-在 GitHub 选择 **Code → Download ZIP** 并解压。进入直接包含 `SKILL.md` 和 `requirements.txt` 的目录，使用 **Python 3.10 或更高版本**。建议使用独立虚拟环境。
+需要支持技能的 [Codex](https://developers.openai.com/codex/skills/)。仅制定采集计划时无需额外安装 Python。随附的数值复核工具使用 Python 3.10 或更高版本的标准库。
 
-以下命令只提取数据和计算误差，无需 Codex 或 Origin。若系统使用 `python3`，请替换命令中的 `python`。
+1. 在 GitHub 仓库首页点击 **Code → Download ZIP**，解压下载的文件。
+2. 找到直接包含 [SKILL.md](./SKILL.md) 的文件夹，将其命名为 `research-data-agent`。如果 GitHub 解压目录带有 `-main` 后缀，请去掉后缀。
+3. 将整个文件夹复制到下列位置之一。父目录不存在时先创建。
 
-```sh
-python -m pip install -r requirements.txt
-python scripts/digitize_figure5.py --paper assets/benchmark_paper.pdf --out results --no-plots
-```
+| 使用范围 | 最终文件位置 |
+| --- | --- |
+| Windows 当前用户 | `%USERPROFILE%\.agents\skills\research-data-agent\SKILL.md` |
+| macOS / Linux 当前用户 | `~/.agents/skills/research-data-agent/SKILL.md` |
+| 仅当前项目 | `<项目根目录>/.agents/skills/research-data-agent/SKILL.md` |
 
-打开 `results/digitization_results.json` 检查结果。每次运行需指定新的或空的输出目录。
+4. 在 Codex 中打开研究项目，新建对话并输入 `$research-data-agent`。如果列表中没有出现该技能，检查目录是否多嵌套了一层，然后重启 Codex。
 
-| 器件 | 比较区间 | 比较点数 | MAE（百分点） | RMSE（百分点） |
-| --- | ---: | ---: | ---: | ---: |
-| 红色 | 1.5–5.9 V | 45 | 0.491 | 0.679 |
-| 绿色 | 2.2–7.5 V | 54 | 0.331 | 0.426 |
-| 蓝色 | 4.0–7.8 V | 39 | 0.042 | 0.056 |
+## 第一次使用
 
-这些结果来自论文图像的数值重建。脚本没有重新求解电荷输运模型，误差反映已发表曲线的差异，不能据此判断模型的独立预测能力。
+添加文件或指定项目中的数据目录，然后发送下面的指令。将方括号里的内容换成自己的研究问题。
 
-## 安装到 Codex
+> $research-data-agent 我想了解[研究问题]。请先检查附件中的变量、单位和分组，判断哪些数据可以直接比较。保留原始文件，把有效记录、排除原因、对比图和主要结论保存到新的结果目录。
 
-如需用自然语言发起任务，在安装 Python 依赖后选择以下**一种**方式。
+也可以只让智能体完成其中一步。
 
-**手动安装（跨平台）**：将解压后的技能文件夹重命名为 `led-response-agent`，复制到用户主目录下的 `.agents/skills/`。确认最终路径为 `.agents/skills/led-response-agent/SKILL.md`。仅用于当前项目时，可改放在项目根目录的 `.agents/skills/` 下。
+**设计采集方案**
 
-**Windows 安装脚本**：在项目根目录打开 PowerShell，执行
+> $research-data-agent 我要在多个时间点重复观测同一批样本。请设计一份空白采集表，区分样本编号、观测时间和重复次数，并给出防止重复录入的规则。
 
-```powershell
-.\install_skill.ps1
-```
+**比较两组结果**
 
-脚本安装到 `$CODEX_HOME/skills/led-response-agent`，未设置该变量时使用用户主目录下的 `.codex/skills/led-response-agent`。如已有同名目录，脚本会停止并保留原文件。
+> $research-data-agent 按样本编号匹配两份文件，检查单位和缺失值。以第一份文件为基准，计算第二份与第一份的差值，画出差异分布，并列出无法匹配的记录。
 
-在 Codex 新建对话，输入 `$led-response-agent`。若未显示，重启 Codex 并核对[技能安装位置](https://developers.openai.com/codex/skills/)。请确保 Codex 使用的 Python 环境也能导入上述依赖。
+**提取曲线**
 
-## 使用示例
+> $research-data-agent 我只有一张曲线图。请先判断横纵轴是否使用对数刻度，提取可辨认的数据点，叠加到原图上核对，并标出读数不确定的部分。
 
-**复现随包论文**
+## 可选：用一条命令验证数值计算
 
-> $led-response-agent 请使用随包论文，提取图 5b 和图 5d 中红、绿、蓝三种器件的 EQE 曲线。只比较共同电压区间，计算 MAE 和 RMSE，保存拟合数据，并说明哪一段偏差最大。
-
-**分析新论文**
-
-> $led-response-agent 请先检查我上传的论文、补充材料和两个 CSV 文件，核对器件、单位和电压范围。优先用原始数据。若必须从图像取点，请先说明坐标标定依据。
-
-图像提取脚本的像素坐标只适用于随包论文的指定版面。**处理其他论文需重新识别子图、标定坐标并适配提取脚本。** 同一案例若有原始数据，可同时传入 `--experiment-data` 和 `--simulation-data`，两张 CSV 均需包含 `color,voltage_V,EQE_percent`，颜色值为 `red`、`green` 或 `blue`。
-
-## 绘图与结果复核
-
-Windows 用户可双击 [run_demo.cmd](./run_demo.cmd)，程序在 `runs/` 下创建独立目录。已安装 Origin 时优先使用随包模板。没有 Origin 时，可在提示中选择 Python，或直接执行
+在解压后的技能目录中运行以下命令。无需准备数据，程序使用内置的合成数据。
 
 ```sh
-python scripts/digitize_figure5.py --paper assets/benchmark_paper.pdf --out figures --missing-origin python
+python scripts/compare.py
 ```
 
-`--missing-origin python` 仅在未检测到 Origin 时生效。Python 绘图还需要 Arial 字体。详见[绘图设置](./references/plotting.md)。
+预期得到 3 对有效记录、1 条缺失记录，平均绝对误差（MAE）为 1，均方根误差（RMSE）约为 1.291。
 
-- `digitized_eqe.csv`：检查原图位置与换算后的电压、效率。
-- `fitted_eqe.csv`：按器件颜色、数据来源和电压复算差值。
-- `digitization_results.json`：查看数据来源、标定参数、误差及限制。
-- `plots.opju`：使用 Origin 绘图时生成，包含工作表和曲线。
+若两列数值已经逐行配对，可直接使用自己的 UTF-8 CSV。下面的命令假设唯一编号列为 `sample`、基准列为 `before`、比较列为 `after`。请按实际列名替换，并使用尚不存在的输出目录。
 
-开发者可运行 `python -m unittest discover -s tests -v`。示例目录中的通用 CSV 为合成测试数据，与论文数据分开使用。
+```sh
+python scripts/compare.py data.csv --key sample --reference before --candidate after --out results
+```
 
-## 论文来源
+工具按 `after − before` 计算差值，生成有效记录明细 `pairs.csv`、排除清单 `excluded.csv` 和指标摘要 `summary.json`。编号重复或为空时会停止，避免误配。多文件匹配、单位换算和曲线拟合由 Codex 根据任务另行处理。
 
-S.-M. Jung et al. [Modelling charge transport and electro-optical characteristics of quantum dot light-emitting diodes](https://doi.org/10.1038/s41524-021-00591-9). *npj Computational Materials* **7**, 122 (2021).
+## 数据与工具要求
 
-[随包论文 PDF](./assets/benchmark_paper.pdf) 保持原样。© The Author(s) 2021，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供，另有标注的第三方材料除外。程序生成的数字化数据和重绘曲线为衍生结果。此处许可说明仅针对论文。
-
+- 可提供 CSV、电子表格、图片、PDF 或软件导出表。能否直接读取取决于本机工具和文件质量。专有格式可先导出为通用格式。
+- 图像读数属于估算值。坐标不清、单位不一致或分组依据不足时，应先核实条件再解释结果。
+- 绘图可使用本机可用的 Python 库。需要 Origin 工程时，请安装 Origin 并提供所需模板。提交数据前请移除不必要的敏感信息。

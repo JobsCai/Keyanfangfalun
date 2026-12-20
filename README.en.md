@@ -1,86 +1,77 @@
-# led-response-agent · Quantum-dot LED data analysis
+# Research Data Agent
 
-[简体中文](./README.md) · **English**
+[简体中文](./README.md)　|　**English**
 
-How closely do simulated and measured external quantum efficiency (EQE) curves agree at the same voltage? This Codex skill uses Python to extract, fit, and compare curves. It can also use Origin to produce editable plots.
+Research Data Agent is a Codex skill for researchers across disciplines. Describe your question and share your own data, figures, or study design. The agent helps you plan data collection, check quality, compare results, and prepare figures and reports.
 
-The included example reproduces Figures 5b and 5d from Jung et al. The paper and plotting template are included, so you can run the example without supplying your own data.
+If you are still planning a study, ask for a blank collection sheet. If you already have data, start with a question such as “Are these groups comparable?” or “Which records drive the difference?”
 
 ## Features
 
-- **Choose a data source.** Check supplementary files and original measurements first. For image-derived curves, preserve the source panel and pixel coordinates.
-- **Compare curves.** Fit the experimental and simulated curves separately, sample their overlapping voltage range at 0.1 V intervals, and compute mean absolute error (MAE) and root mean square error (RMSE).
-- **Save the evidence.** Export CSV and JSON files, PDF, SVG, and PNG plots, and an editable project when using Origin.
-- **Analyze other LED datasets.** Check DC operating points, compare optical output at matched current density, and estimate modulation bandwidth. See the [data schema](./references/schema.md).
+| Task | What the agent does | Possible outputs |
+| --- | --- | --- |
+| Plan data collection | Define observation units, groups, variables, units, and sampling rules | Blank template, data dictionary, validation rules |
+| Prepare data | Check headers, units, matching keys, missing values, and duplicates | Cleaned data and an issue log |
+| Extract plotted data | Calibrate readable axes, identify series, and verify selected points | Estimates with source locations and calibration notes |
+| Compare and fit | Match observations, quantify differences, and choose a suitable fitting method | Paired data, error metrics, and fit results |
+| Plot and verify | Create figures and document sources, transformations, and limitations | Figures, analysis reports, and reproducible scripts |
 
-## Quick start
+## Installation
 
-Select **Code → Download ZIP** on GitHub and extract the archive. Open the directory containing `SKILL.md` and `requirements.txt`. Use **Python 3.10 or later**, preferably in a virtual environment.
+Use a version of [Codex that supports skills](https://developers.openai.com/codex/skills/). Planning alone requires no additional Python installation. The optional numerical checker uses the Python 3.10+ standard library.
 
-Run the following commands to extract the curves and compute errors without Codex or Origin. Substitute `python3` for `python` if needed.
+1. Select **Code → Download ZIP** on GitHub and extract the archive.
+2. Find the folder directly containing [SKILL.md](./SKILL.md). Rename it to `research-data-agent`, removing any `-main` suffix.
+3. Copy the entire folder to one of the locations below. Create missing parent directories as needed.
 
-```sh
-python -m pip install -r requirements.txt
-python scripts/digitize_figure5.py --paper assets/benchmark_paper.pdf --out results --no-plots
-```
+| Scope | Final file path |
+| --- | --- |
+| Windows user | `%USERPROFILE%\.agents\skills\research-data-agent\SKILL.md` |
+| macOS or Linux user | `~/.agents/skills/research-data-agent/SKILL.md` |
+| Current project only | `<project-root>/.agents/skills/research-data-agent/SKILL.md` |
 
-Check `results/digitization_results.json` against the values below. Use a new or empty output directory for each run.
+4. Open your research project in Codex, start a new chat, and type `$research-data-agent`. If the skill does not appear, check for an extra directory level and restart Codex.
 
-| Device | Voltage range | Matched points | MAE (percentage points) | RMSE (percentage points) |
-| --- | ---: | ---: | ---: | ---: |
-| Red | 1.5–5.9 V | 45 | 0.491 | 0.679 |
-| Green | 2.2–7.5 V | 54 | 0.331 | 0.426 |
-| Blue | 4.0–7.8 V | 39 | 0.042 | 0.056 |
+## First use
 
-These estimates come from digitizing the published figure. The script does not solve the charge transport model again. The differences describe the published curves and cannot establish predictive performance on independent data.
+Attach files or point to a project directory. Replace the bracketed text with your research question.
 
-## Install in Codex
+> $research-data-agent I want to investigate [research question]. Inspect the variables, units, and groups in my files. Identify which records are comparable. Preserve the original files and save the valid records, exclusions with reasons, comparison plot, and findings in a new folder.
 
-For natural-language interaction, install the dependencies above and choose **one** method.
+You can also ask for a single step.
 
-**Manual installation on any platform.** Rename the extracted skill folder to `led-response-agent` and copy it to `.agents/skills/` under your home directory. Verify that the path ends in `.agents/skills/led-response-agent/SKILL.md`. For project-only use, place it under the project's `.agents/skills/` directory instead.
+**Plan a study**
 
-**Windows installer.** Open PowerShell in the project root and run
+> $research-data-agent I will observe the same samples at several time points. Design a blank data sheet with separate fields for sample ID, time, and replicate number. Suggest rules to prevent duplicate entries.
 
-```powershell
-.\install_skill.ps1
-```
+**Compare results**
 
-The installer copies the skill to `$CODEX_HOME/skills/led-response-agent`. If that variable is unset, it uses `.codex/skills/led-response-agent` under your home directory. It stops if the destination already exists.
+> $research-data-agent Match two files by sample ID and check units and missing values. Subtract the first file’s values from the second’s, plot the distribution of differences, and list unmatched records.
 
-Start a new Codex chat and type `$led-response-agent`. If it does not appear, restart Codex and check the [skills guide](https://developers.openai.com/codex/skills/). Ensure the Python environment used by Codex has the dependencies installed.
+**Extract a curve**
 
-## Example prompts
+> $research-data-agent I only have a plot. Check whether either axis is logarithmic, extract the readable points, overlay them on the source for verification, and flag uncertain readings.
 
-**Reproduce the bundled paper**
+## Optional numerical check
 
-> $led-response-agent Use the bundled paper to extract EQE curves for red, green, and blue devices from Figures 5b and 5d. Compare only overlapping voltages, calculate MAE and RMSE, save the fitted data, and identify where the curves differ most.
-
-**Analyze a new paper**
-
-> $led-response-agent Check the attached paper, supplementary material, and two CSV files. Verify device labels, units, and voltage ranges. Prefer the original numbers. If digitization is necessary, explain how you will calibrate the axes.
-
-The pixel calibration is specific to the supplied paper. **New papers require panel identification, axis calibration, and adaptation of the extraction script.** For original data from the same case, supply both `--experiment-data` and `--simulation-data`. Each CSV must include `color,voltage_V,EQE_percent`. Use `red`, `green`, or `blue` for the color.
-
-## Plotting and verification
-
-On Windows, double-click [run_demo.cmd](./run_demo.cmd) to generate a new directory under `runs/`. The script uses the included template when Origin is available. If Origin is absent, choose Python when prompted or run
+From the extracted skill folder, run the built-in synthetic example.
 
 ```sh
-python scripts/digitize_figure5.py --paper assets/benchmark_paper.pdf --out figures --missing-origin python
+python scripts/compare.py
 ```
 
-The fallback flag applies only when Origin is absent. Python plotting requires the Arial font. See [plotting settings](./references/plotting.md).
+Expect three valid pairs, one excluded row, a mean absolute error (MAE) of 1, and a root mean square error (RMSE) of approximately 1.291.
 
-- `digitized_eqe.csv` records pixel locations and converted voltage and EQE values for image input.
-- `fitted_eqe.csv` lets you recompute differences by device, source, and voltage.
-- `digitization_results.json` records provenance, calibration, metrics, and limitations.
-- `plots.opju` contains worksheets and curves when using Origin.
+For a UTF-8 CSV with one matched pair per row, substitute your own column names for the unique identifier `sample`, reference `before`, and candidate `after`. Choose an output directory that does not yet exist.
 
-Run `python -m unittest discover -s tests -v` to check the implementation. The generic CSVs in `examples/` contain synthetic test data, separate from the paper results.
+```sh
+python scripts/compare.py data.csv --key sample --reference before --candidate after --out results
+```
 
-## Source and attribution
+The checker computes `after − before` and writes valid pairs to `pairs.csv`, exclusions to `excluded.csv`, and metrics to `summary.json`. It stops on missing or duplicate IDs. Codex handles multi-file matching, unit conversions, and fitting separately according to your task.
 
-S.-M. Jung et al. [Modelling charge transport and electro-optical characteristics of quantum dot light-emitting diodes](https://doi.org/10.1038/s41524-021-00591-9). *npj Computational Materials* **7**, 122 (2021).
+## Data and tools
 
-The [bundled PDF](./assets/benchmark_paper.pdf) is unchanged. © The Author(s) 2021. The article is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), except where third-party material is credited otherwise. Digitized values and redrawn curves are derived from the article. This license statement covers the article only.
+- You can provide CSVs, spreadsheets, images, PDFs, or exported tables. Readability depends on local tools and source quality. Export proprietary formats to a common format if necessary.
+- Values extracted from figures are estimates. Verify unclear axes, incompatible units, and ambiguous group definitions before interpreting the results.
+- Plotting can use available Python libraries. For an Origin project, install Origin and provide any required template. Remove unnecessary sensitive information before sharing data.

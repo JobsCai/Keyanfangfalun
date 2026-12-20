@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Data Agent"
+  short_description: "Plan data collection, check data quality and compare research results"
+  default_prompt: "Use $research-data-agent to check my data and identify which comparisons the evidence supports."
