@@ -1,0 +1,4 @@
+interface:
+  display_name: "光电响应分析智能体"
+  short_description: "检查发光器件数据条件，提取工作点与带宽，生成图表及可追溯报告"
+  default_prompt: "使用 $led-response-agent 分析提供的器件数据，比较同电流密度光输出并提取调制带宽，标记无法支持的结论。"

@@ -1,0 +1,12 @@
+{
+  "kind": "synthetic",
+  "description": "全部数值由 generate_demo.py 构造，用于展示方法和验证程序；不代表真实器件、实验或仿真结果。",
+  "generator": "generate_demo.py",
+  "expected": {
+    "A_power_at_J20_mW": 0.2,
+    "B_power_at_J20_mW": 0.24,
+    "B_power_change_percent": 20,
+    "A_bandwidth_MHz": 20,
+    "B_bandwidth_MHz": 30
+  }
+}
