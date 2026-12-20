@@ -73,8 +73,16 @@ python scripts/compare.py data.csv --key sample --reference before --candidate a
 
 The checker computes `after − before` and writes valid pairs to `pairs.csv`, exclusions to `excluded.csv`, and metrics to `summary.json`. It stops on missing or duplicate IDs. Codex handles multi-file matching, unit conversions, and fitting separately according to your task.
 
+## Built-in Origin plotting template
+
+The GitHub installer downloads the [Origin template](./research-data-agent/assets/bandwidth.otpu) and [style settings](./research-data-agent/assets/template_style.json) with the skill. No separate template upload is needed. For an older installation, update the entire skill folder.
+
+> $research-data-agent Plot the paired data with the bundled Origin template. Use the units in my file, label both series, and save an editable Origin project.
+
+Origin must be installed separately to create an editable project. Python plots can use the bundled style settings when Origin is unavailable.
+
 ## Data and tools
 
 - You can provide CSVs, spreadsheets, images, PDFs, or exported tables. Readability depends on local tools and source quality. Export proprietary formats to a common format if necessary.
 - Values extracted from figures are estimates. Verify unclear axes, incompatible units, and ambiguous group definitions before interpreting the results.
-- Plotting can use available Python libraries. For an Origin project, install Origin and provide any required template. Remove unnecessary sensitive information before sharing data.
+- Remove unnecessary sensitive information before sharing data.

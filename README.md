@@ -73,8 +73,16 @@ python scripts/compare.py data.csv --key sample --reference before --candidate a
 
 工具按 `after − before` 计算差值，生成有效记录明细 `pairs.csv`、排除清单 `excluded.csv` 和指标摘要 `summary.json`。编号重复或为空时会停止，避免误配。多文件匹配、单位换算和曲线拟合由 Codex 根据任务另行处理。
 
+## 内置 Origin 绘图模板
+
+从 GitHub 安装时，[Origin 绘图模板](./research-data-agent/assets/bandwidth.otpu) 和[绘图参数](./research-data-agent/assets/template_style.json) 会随智能体一起下载，无需另行上传。已安装旧版的用户请更新整个技能目录。
+
+> $research-data-agent 请用内置 Origin 模板绘制两组数据的对比曲线，按文件中的单位标注坐标轴，添加图例，并保存可编辑的 Origin 工程。
+
+生成可编辑工程需要本机安装 Origin。没有 Origin 时，可让智能体参照内置绘图参数使用 Python 出图。
+
 ## 数据与工具要求
 
 - 可提供 CSV、电子表格、图片、PDF 或软件导出表。能否直接读取取决于本机工具和文件质量。专有格式可先导出为通用格式。
 - 图像读数属于估算值。坐标不清、单位不一致或分组依据不足时，应先核实条件再解释结果。
-- 绘图可使用本机可用的 Python 库。需要 Origin 工程时，请安装 Origin 并提供所需模板。提交数据前请移除不必要的敏感信息。
+- 提交数据前请移除不必要的敏感信息。

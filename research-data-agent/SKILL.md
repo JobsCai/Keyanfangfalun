@@ -13,7 +13,14 @@ Respond in the user's language. Start from the user's question, source files and
 - Existing data: inventory files without editing them. Identify row granularity, repeated measures, units, denominators and candidate join keys. Report missing values, duplicate keys and incompatible scales before comparing. Preserve source file and row references. Keep replicates unless the user specifies an aggregation rule.
 - Figures or documents: look for underlying numerical data first. When only a plot is available, check axis scale, units, legend, panel and image quality. Calibrate each axis separately, retain pixel coordinates, verify several points and label estimates. If unreadable, explain what is missing. Never transfer pixel boundaries from another chart.
 - Comparing series: verify units and group membership. For paired observations use a validated key and report unpaired rows. For continuous curves justify the grid and interpolation, use only shared support and retain the original points. Ask before choosing an ambiguous reference or tolerance that changes the conclusion. State the sign of differences. Report model assumptions and residuals for requested fits.
-- Plotting: choose axes and uncertainty displays appropriate to the data. Use a supplied template or Origin if requested and available. Otherwise use available tools and disclose the output format. Never claim to have created a native project unless it exists.
+- Plotting: use the bundled [Origin template](assets/bandwidth.otpu) by default for compatible 2D curves when Origin is available. Do not ask users to supply it. Explicit user templates and style requests take priority. See the plotting procedure below.
+
+## Plotting with the bundled template
+
+1. Resolve `assets/bandwidth.otpu` relative to this SKILL.md, regardless of the project working directory. Treat the template as read-only. Check that it exists and is nonempty. If missing, report an incomplete installation and retrieve the complete skill folder again.
+2. For Origin automation use a separate Origin session. Pass the absolute file path to `originpro.new_graph(template=str(template_path))`. Populate new worksheets with the current data and link the curves to those sheets. Do not close any existing user projects.
+3. Derive axis labels, units, scales, limits, legends and any thresholds from the current task. Clear inherited reference lines and sample annotations. Rescale the layer, verify the plotted series against source values and save a new .opju project. Check that requested exports exist before reporting success.
+4. For Python plots, consult [template_style.json](assets/template_style.json) for font, sizing, axes, line width and colors. If Origin is unavailable and the user requires an editable Origin project, report that limitation and offer Python exports. Do not pass off a Python figure as an Origin project. For other chart types select a suitable layout.
 
 ## Reproducible checks
 
